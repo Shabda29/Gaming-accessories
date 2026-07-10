@@ -1,0 +1,64 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="fadeR" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+
+  <!-- soft grid -->
+  <g stroke="#ffffff" stroke-opacity="0.07" stroke-width="1">
+    <path d="M0 90 H1600 M0 180 H1600 M0 270 H1600 M0 360 H1600 M0 450 H1600 M0 540 H1600 M0 630 H1600 M0 720 H1600 M0 810 H1600"/>
+    <path d="M100 0 V900 M250 0 V900 M400 0 V900 M550 0 V900 M700 0 V900 M850 0 V900 M1000 0 V900 M1150 0 V900 M1300 0 V900 M1450 0 V900"/>
+  </g>
+
+  <!-- circuit traces -->
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="2.5" stroke-linecap="round">
+    <path d="M1420 60 L1420 180 L1310 180 L1310 300 L1180 300"/>
+    <path d="M1550 220 L1470 220 L1470 340 L1560 340"/>
+    <path d="M1050 40 L1050 140 L1230 140"/>
+    <path d="M120 780 L280 780 L280 660 L420 660"/>
+    <path d="M60 500 L60 610 L200 610 L200 720"/>
+    <path d="M340 60 L340 160 L500 160"/>
+    <path d="M1500 620 L1500 740 L1360 740 L1360 830"/>
+    <path d="M900 820 L900 720 L1060 720"/>
+  </g>
+
+  <!-- circuit nodes -->
+  <g fill="#ffffff" fill-opacity="0.55">
+    <circle cx="1420" cy="60" r="5"/>
+    <circle cx="1310" cy="180" r="5"/>
+    <circle cx="1180" cy="300" r="6"/>
+    <circle cx="1550" cy="220" r="5"/>
+    <circle cx="1560" cy="340" r="5"/>
+    <circle cx="1050" cy="40" r="5"/>
+    <circle cx="1230" cy="140" r="6"/>
+    <circle cx="120" cy="780" r="5"/>
+    <circle cx="420" cy="660" r="6"/>
+    <circle cx="60" cy="500" r="5"/>
+    <circle cx="200" cy="720" r="5"/>
+    <circle cx="340" cy="60" r="5"/>
+    <circle cx="500" cy="160" r="6"/>
+    <circle cx="1500" cy="620" r="5"/>
+    <circle cx="1360" cy="830" r="5"/>
+    <circle cx="900" cy="820" r="5"/>
+    <circle cx="1060" cy="720" r="6"/>
+  </g>
+
+  <!-- glowing hexagon accents -->
+  <g fill="none" stroke="#f97316" stroke-opacity="0.35" stroke-width="2">
+    <polygon points="1480,120 1520,145 1520,195 1480,220 1440,195 1440,145"/>
+    <polygon points="180,150 210,168 210,204 180,222 150,204 150,168"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2">
+    <polygon points="1250,650 1300,678 1300,734 1250,762 1200,734 1200,678"/>
+    <polygon points="380,760 415,780 415,820 380,840 345,820 345,780"/>
+  </g>
+
+  <!-- large soft glow blobs -->
+  <circle cx="1500" cy="150" r="220" fill="#f97316" fill-opacity="0.10"/>
+  <circle cx="150" cy="750" r="260" fill="#a855f7" fill-opacity="0.12"/>
+  <circle cx="800" cy="450" r="380" fill="#7c3aed" fill-opacity="0.06"/>
+
+  <rect x="0" y="0" width="1600" height="900" fill="url(#fadeR)"/>
+</svg>

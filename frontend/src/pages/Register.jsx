@@ -12,6 +12,7 @@ const Register = ({ onClose, onSwitchToLogin }) => {
     });
     const [loading, setLoading] = useState(false);
     const [localError, setLocalError] = useState('');
+    const [showSuccess, setShowSuccess] = useState(false);
     const { register, error: authError } = useAuth();
 
     const handleSubmit = async (e) => {
@@ -27,12 +28,73 @@ const Register = ({ onClose, onSwitchToLogin }) => {
         const result = await register(formData);
         
         if (result.success) {
-            onClose?.();
+            setShowSuccess(true);
         } else {
             setLocalError(result.error || authError || 'Registration failed');
         }
         setLoading(false);
     };
+
+    const handleContinueToLogin = () => {
+        setShowSuccess(false);
+        onSwitchToLogin?.();
+    };
+
+    if (showSuccess) {
+        return (
+            <div style={{
+                maxWidth: 420,
+                margin: "2rem auto",
+                padding: "2.75rem 2.5rem",
+                background: "#fff",
+                borderRadius: 20,
+                border: `1.5px solid #e9d5ff`,
+                boxShadow: "0 8px 32px rgba(124,58,237,0.12)",
+                textAlign: "center"
+            }}>
+                <div style={{
+                    width: 72,
+                    height: 72,
+                    borderRadius: "50%",
+                    background: "linear-gradient(135deg,#10b981,#34d399)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 36,
+                    color: "#fff",
+                    margin: "0 auto 18px",
+                    boxShadow: "0 8px 24px rgba(16,185,129,0.35)"
+                }}>
+                    ✓
+                </div>
+                <h1 style={{ fontSize: 22, fontWeight: 900, color: "#1a0533", margin: "0 0 8px" }}>
+                    Account Created!
+                </h1>
+                <p style={{ color: "#6b7280", fontSize: 14, lineHeight: 1.6, margin: "0 0 26px" }}>
+                    Your GameGear Hub account has been created successfully.
+                    Please log in with your new username and password to continue.
+                </p>
+                <button
+                    onClick={handleContinueToLogin}
+                    style={{
+                        width: "100%",
+                        padding: "13px",
+                        background: `linear-gradient(135deg,#7c3aed,#a855f7)`,
+                        border: "none",
+                        borderRadius: 10,
+                        color: "#fff",
+                        fontWeight: 700,
+                        fontSize: 14,
+                        letterSpacing: 2,
+                        cursor: "pointer",
+                        fontFamily: "inherit",
+                    }}
+                >
+                    GO TO LOGIN →
+                </button>
+            </div>
+        );
+    }
 
     return (
         <div style={{

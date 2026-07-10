@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import api from '../../api';
+import ProductThumb from '../../components/ProductThumb';
 
 const OrdersManagement = () => {
     const [orders, setOrders] = useState([]);
@@ -401,8 +402,20 @@ const OrdersManagement = () => {
                                         {selectedOrder.items.map(item => (
                                             <tr key={item.id} style={{ borderTop: '1px solid #e9d5ff' }}>
                                                 <td style={{ padding: '10px' }}>
-                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                                        <span style={{ fontSize: 24 }}>{item.image_url || '🎮'}</span>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                                                        <div style={{
+                                                            width: 36,
+                                                            height: 36,
+                                                            minWidth: 36,
+                                                            borderRadius: 8,
+                                                            background: '#f5f0ff',
+                                                            overflow: 'hidden',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center'
+                                                        }}>
+                                                            <ProductThumb src={item.image_url} fallbackFontSize={20} />
+                                                        </div>
                                                         <span style={{ fontWeight: 600 }}>{item.name}</span>
                                                     </div>
                                                 </td>

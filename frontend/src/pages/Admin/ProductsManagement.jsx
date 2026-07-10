@@ -17,14 +17,32 @@ const ProductsManagement = () => {
         image_url: '',
         stock: '',
         original_price: '',
-        badge: ''
+        badge: '',
+        specs: ''
     });
+    const [editSpecsText, setEditSpecsText] = useState('');
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
         total: 0,
         totalPages: 0
     });
+
+    // specs are stored as a JSON array in the DB, but edited here as a
+    // simple comma-separated string for a friendlier admin UX.
+    const parseSpecs = (specs) => {
+        if (!specs) return [];
+        if (Array.isArray(specs)) return specs;
+        try {
+            const parsed = JSON.parse(specs);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
+    };
+    const specsToText = (specs) => parseSpecs(specs).join(', ');
+    const textToSpecs = (text) =>
+        text.split(',').map(s => s.trim()).filter(Boolean);
 
     const fetchProducts = useCallback(async () => {
         try {
@@ -53,7 +71,8 @@ const ProductsManagement = () => {
                 ...newProduct,
                 price: parseFloat(newProduct.price),
                 stock: parseInt(newProduct.stock) || 10,
-                original_price: newProduct.original_price ? parseFloat(newProduct.original_price) : null
+                original_price: newProduct.original_price ? parseFloat(newProduct.original_price) : null,
+                specs: textToSpecs(newProduct.specs)
             });
             if (response.data.success) {
                 alert('Product added successfully!');
@@ -67,7 +86,8 @@ const ProductsManagement = () => {
                     image_url: '',
                     stock: '',
                     original_price: '',
-                    badge: ''
+                    badge: '',
+                    specs: ''
                 });
                 fetchProducts();
             }
@@ -84,7 +104,8 @@ const ProductsManagement = () => {
                 ...editingProduct,
                 price: parseFloat(editingProduct.price),
                 stock: parseInt(editingProduct.stock) || 10,
-                original_price: editingProduct.original_price ? parseFloat(editingProduct.original_price) : null
+                original_price: editingProduct.original_price ? parseFloat(editingProduct.original_price) : null,
+                specs: textToSpecs(editSpecsText)
             });
             if (response.data.success) {
                 alert('Product updated successfully!');
@@ -196,6 +217,7 @@ const ProductsManagement = () => {
                                     <button
                                         onClick={() => {
                                             setEditingProduct(product);
+                                            setEditSpecsText(specsToText(product.specs));
                                             setShowEditModal(true);
                                         }}
                                         style={{
@@ -501,6 +523,30 @@ const ProductsManagement = () => {
                                 />
                             </div>
 
+                            <div style={{ marginBottom: '20px' }}>
+                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6b7280', marginBottom: 4 }}>
+                                    Specs (comma separated)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={newProduct.specs}
+                                    onChange={(e) => setNewProduct({ ...newProduct, specs: e.target.value })}
+                                    placeholder="7.1 Surround, Wireless, 16hr Battery"
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px',
+                                        border: '1px solid #e9d5ff',
+                                        borderRadius: 8,
+                                        fontSize: 14,
+                                        outline: 'none',
+                                        boxSizing: 'border-box'
+                                    }}
+                                />
+                                <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 4 }}>
+                                    These show up as the small tags on the product card, e.g. "30K DPI, Wireless, 63g".
+                                </div>
+                            </div>
+
                             <div style={{ display: 'flex', gap: 10 }}>
                                 <button
                                     type="button"
@@ -762,6 +808,30 @@ const ProductsManagement = () => {
                                         boxSizing: 'border-box'
                                     }}
                                 />
+                            </div>
+
+                            <div style={{ marginBottom: '20px' }}>
+                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6b7280', marginBottom: 4 }}>
+                                    Specs (comma separated)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={editSpecsText}
+                                    onChange={(e) => setEditSpecsText(e.target.value)}
+                                    placeholder="7.1 Surround, Wireless, 16hr Battery"
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px',
+                                        border: '1px solid #e9d5ff',
+                                        borderRadius: 8,
+                                        fontSize: 14,
+                                        outline: 'none',
+                                        boxSizing: 'border-box'
+                                    }}
+                                />
+                                <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 4 }}>
+                                    These show up as the small tags on the product card, e.g. "30K DPI, Wireless, 63g".
+                                </div>
                             </div>
 
                             <div style={{ display: 'flex', gap: 10 }}>

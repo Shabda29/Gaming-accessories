@@ -71,10 +71,10 @@ export const AuthProvider = ({ children }) => {
             const response = await api.post('/auth/register', userData);
             
             if (response.data.success) {
-                const { token, user } = response.data;
-                localStorage.setItem('token', token);
-                localStorage.setItem('user', JSON.stringify(user));
-                setUser(user);
+                // Note: we intentionally do NOT log the user in here.
+                // The account is created, but the user must log in manually
+                // with their new credentials on the login page.
+                const { user } = response.data;
                 return { success: true, user };
             }
         } catch (error) {

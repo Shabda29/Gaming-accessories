@@ -3,11 +3,12 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import ProductThumb from '../components/ProductThumb';
 
-const ProductCard = ({ product, onToggleWishlist, isWishlisted }) => {
+const ProductCard = ({ product }) => {
     const { addToCart } = useCart();
     const { isAuthenticated } = useAuth();
     const [added, setAdded] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [showDetail, setShowDetail] = useState(false);
 
     const handleAddToCart = async () => {
         if (!isAuthenticated) {
@@ -28,7 +29,10 @@ const ProductCard = ({ product, onToggleWishlist, isWishlisted }) => {
     const accentColor = product.accent_color || '#7c3aed';
 
     return (
-        <div style={{
+        <>
+        <div
+        onClick={() => setShowDetail(true)}
+        style={{
             background: '#ffffff',
             borderRadius: 16,
             overflow: 'hidden',
@@ -37,7 +41,8 @@ const ProductCard = ({ product, onToggleWishlist, isWishlisted }) => {
             boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
             height: '100%',
             display: 'flex',
-            flexDirection: 'column'
+            flexDirection: 'column',
+            cursor: 'pointer'
         }}
         onMouseEnter={e => {
             e.currentTarget.style.transform = 'translateY(-8px)';
@@ -62,33 +67,7 @@ const ProductCard = ({ product, onToggleWishlist, isWishlisted }) => {
                 overflow: 'hidden'
             }}>
                 <ProductThumb src={product.image_url} fallbackFontSize={64} />
-                
-                {/* Wishlist Button */}
-                <button
-                    onClick={() => onToggleWishlist(product.id)}
-                    style={{
-                        position: 'absolute',
-                        top: 8,
-                        right: 8,
-                        background: 'rgba(255,255,255,0.9)',
-                        border: 'none',
-                        borderRadius: 8,
-                        width: 36,
-                        height: 36,
-                        cursor: 'pointer',
-                        fontSize: 18,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                        transition: 'all 0.2s'
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.transform = 'scale(1.1)'}
-                    onMouseLeave={e => e.currentTarget.style.transform = 'scale(1)'}
-                >
-                    {isWishlisted ? '❤️' : '🤍'}
-                </button>
-                
+
                 {/* Badge */}
                 {product.badge && (
                     <span style={{
@@ -203,7 +182,7 @@ const ProductCard = ({ product, onToggleWishlist, isWishlisted }) => {
 
                 {/* Add to Cart Button */}
                 <button
-                    onClick={handleAddToCart}
+                    onClick={(e) => { e.stopPropagation(); handleAddToCart(); }}
                     disabled={loading || added}
                     style={{
                         width: '100%',
@@ -249,6 +228,246 @@ const ProductCard = ({ product, onToggleWishlist, isWishlisted }) => {
                 )}
             </div>
         </div>
+
+        {/* Product Detail Modal */}
+        {showDetail && (
+            <div
+                onClick={() => setShowDetail(false)}
+                style={{
+                    position: 'fixed',
+                    inset: 0,
+                    background: 'rgba(10,5,25,0.6)',
+                    backdropFilter: 'blur(4px)',
+                    zIndex: 1000,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '20px'
+                }}
+            >
+                <div
+                    onClick={(e) => e.stopPropagation()}
+                    style={{
+                        background: '#fff',
+                        borderRadius: 20,
+                        maxWidth: 780,
+                        width: '100%',
+                        maxHeight: '88vh',
+                        overflowY: 'auto',
+                        boxShadow: '0 20px 60px rgba(0,0,0,0.35)',
+                        position: 'relative'
+                    }}
+                >
+                    <button
+                        onClick={() => setShowDetail(false)}
+                        style={{
+                            position: 'absolute',
+                            top: 16,
+                            right: 16,
+                            width: 36,
+                            height: 36,
+                            borderRadius: 10,
+                            border: 'none',
+                            background: '#f5f0ff',
+                            color: '#1a0533',
+                            fontSize: 18,
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            zIndex: 1
+                        }}
+                    >
+                        ×
+                    </button>
+
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.15fr)',
+                        gap: 0
+                    }}>
+                        {/* Image side */}
+                        <div style={{
+                            background: `${accentColor}12`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: 130,
+                            minHeight: 280,
+                            borderRadius: '20px 0 0 20px',
+                            position: 'relative',
+                            overflow: 'hidden'
+                        }}>
+                            <ProductThumb src={product.image_url} fallbackFontSize={130} />
+                            {product.badge && (
+                                <span style={{
+                                    position: 'absolute',
+                                    top: 16,
+                                    left: 16,
+                                    background: product.badge === 'Hot Deal' ? '#f97316' :
+                                               product.badge === 'New' ? '#10b981' :
+                                               product.badge === 'Best Seller' ? '#7c3aed' : '#6b7280',
+                                    color: 'white',
+                                    padding: '5px 14px',
+                                    borderRadius: 20,
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                    letterSpacing: 1,
+                                    textTransform: 'uppercase'
+                                }}>
+                                    {product.badge}
+                                </span>
+                            )}
+                        </div>
+
+                        {/* Info side */}
+                        <div style={{ padding: '32px 32px 32px 28px' }}>
+                            <div style={{
+                                fontSize: 11,
+                                color: '#6b7280',
+                                letterSpacing: 2,
+                                fontWeight: 700,
+                                textTransform: 'uppercase'
+                            }}>
+                                {product.brand}
+                            </div>
+                            <h2 style={{
+                                fontSize: 24,
+                                fontWeight: 800,
+                                color: '#1a0533',
+                                margin: '6px 0 10px'
+                            }}>
+                                {product.name}
+                            </h2>
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+                                <span style={{ color: '#f59e0b', fontSize: 14 }}>
+                                    {'★'.repeat(Math.round(product.rating || 0))}
+                                    {'☆'.repeat(5 - Math.round(product.rating || 0))}
+                                </span>
+                                <span style={{ fontSize: 13, color: '#6b7280', fontWeight: 600 }}>
+                                    {product.rating || '4.5'} ({product.reviews || 0} reviews)
+                                </span>
+                            </div>
+
+                            {product.description && (
+                                <p style={{
+                                    color: '#374151',
+                                    fontSize: 14,
+                                    lineHeight: 1.7,
+                                    marginBottom: 18,
+                                    whiteSpace: 'pre-line'
+                                }}>
+                                    {product.description}
+                                </p>
+                            )}
+
+                            {specs.length > 0 && (
+                                <div style={{ marginBottom: 20 }}>
+                                    <div style={{
+                                        fontSize: 11,
+                                        fontWeight: 700,
+                                        color: '#6b7280',
+                                        letterSpacing: 1,
+                                        textTransform: 'uppercase',
+                                        marginBottom: 8
+                                    }}>
+                                        Key Specs
+                                    </div>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                                        {specs.map((spec, i) => (
+                                            <span key={i} style={{
+                                                fontSize: 12,
+                                                padding: '5px 12px',
+                                                borderRadius: 14,
+                                                background: `${accentColor}15`,
+                                                color: accentColor,
+                                                fontWeight: 700,
+                                                border: `1px solid ${accentColor}30`
+                                            }}>
+                                                {spec}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                background: '#f5f0ff',
+                                borderRadius: 12,
+                                padding: '14px 18px',
+                                marginBottom: 18
+                            }}>
+                                <div>
+                                    <div style={{ fontSize: 22, fontWeight: 800, color: '#1a0533' }}>
+                                        NPR {product.price.toLocaleString()}
+                                    </div>
+                                    {product.original_price && (
+                                        <div style={{ fontSize: 13, color: '#6b7280', textDecoration: 'line-through' }}>
+                                            NPR {product.original_price.toLocaleString()}
+                                        </div>
+                                    )}
+                                </div>
+                                <div style={{ textAlign: 'right' }}>
+                                    {product.original_price && (
+                                        <div style={{
+                                            background: '#dcfce7',
+                                            color: '#10b981',
+                                            padding: '3px 10px',
+                                            borderRadius: 12,
+                                            fontSize: 12,
+                                            fontWeight: 700,
+                                            marginBottom: 4,
+                                            display: 'inline-block'
+                                        }}>
+                                            {Math.round((1 - product.price / product.original_price) * 100)}% OFF
+                                        </div>
+                                    )}
+                                    <div style={{
+                                        fontSize: 12,
+                                        fontWeight: 700,
+                                        color: product.stock > 0 ? '#10b981' : '#ef4444'
+                                    }}>
+                                        {product.stock > 0 ? `✓ In Stock (${product.stock})` : '✕ Out of Stock'}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button
+                                onClick={() => { handleAddToCart(); }}
+                                disabled={loading || added || product.stock === 0}
+                                style={{
+                                    width: '100%',
+                                    padding: '13px',
+                                    background: added ? '#10b981' :
+                                               loading ? '#999' : accentColor,
+                                    border: 'none',
+                                    borderRadius: 10,
+                                    color: 'white',
+                                    fontWeight: 700,
+                                    cursor: (loading || added || product.stock === 0) ? 'default' : 'pointer',
+                                    fontSize: 14,
+                                    letterSpacing: 1,
+                                    opacity: product.stock === 0 ? 0.5 : 1
+                                }}
+                            >
+                                {loading ? 'Adding...' : added ? '✓ Added!' : product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+                            </button>
+
+                            {!isAuthenticated && (
+                                <div style={{ color: '#6b7280', textAlign: 'center', marginTop: 8, fontSize: 11 }}>
+                                    🔐 Login to add to cart
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        )}
+        </>
     );
 };
 

@@ -6,12 +6,11 @@ import ProductThumb from './ProductThumb';
 
 const CartDrawer = ({ open, onClose }) => {
     const { cart, loading, removeFromCart, updateQuantity, clearCart, getCartTotal } = useCart();
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
     const [checkout, setCheckout] = useState(false);
     const [formData, setFormData] = useState({
         shipping_address: '',
-        phone: '',
-        notes: ''
+        phone: ''
     });
     const [orderStatus, setOrderStatus] = useState(null);
     const [placingOrder, setPlacingOrder] = useState(false);
@@ -41,8 +40,7 @@ const CartDrawer = ({ open, onClose }) => {
         try {
             const response = await api.post('/orders/checkout', {
                 shipping_address: formData.shipping_address,
-                phone: formData.phone,
-                notes: formData.notes
+                phone: formData.phone
             });
 
             if (response.data.success) {
@@ -58,9 +56,8 @@ const CartDrawer = ({ open, onClose }) => {
                     setCheckout(false);
                     setOrderStatus(null);
                     setFormData({
-                        shipping_address: '',
-                        phone: '',
-                        notes: ''
+                        shipping_address: user?.address || '',
+                        phone: user?.phone || ''
                     });
                     setPlacingOrder(false);
                 }, 3000);
@@ -375,41 +372,6 @@ const CartDrawer = ({ open, onClose }) => {
                             />
                         </div>
 
-                        <div style={{ marginBottom: 16 }}>
-                            <label style={{
-                                display: 'block',
-                                fontSize: 11,
-                                fontWeight: 700,
-                                color: '#8888aa',
-                                letterSpacing: 2,
-                                marginBottom: 4
-                            }}>
-                                ORDER NOTES (Optional)
-                            </label>
-                            <textarea
-                                placeholder="Any special instructions"
-                                value={formData.notes}
-                                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                                rows="2"
-                                disabled={placingOrder}
-                                style={{
-                                    width: '100%',
-                                    padding: '10px 14px',
-                                    border: '1px solid #333',
-                                    borderRadius: 8,
-                                    background: placingOrder ? '#1a1a2e' : 'transparent',
-                                    color: 'white',
-                                    fontSize: 14,
-                                    fontFamily: 'inherit',
-                                    outline: 'none',
-                                    boxSizing: 'border-box',
-                                    resize: 'vertical'
-                                }}
-                                onFocus={e => e.target.style.borderColor = '#00ff88'}
-                                onBlur={e => e.target.style.borderColor = '#333'}
-                            />
-                        </div>
-
                         {/* Order Summary */}
                         <div style={{
                             background: '#1a1a2e',
@@ -548,6 +510,10 @@ const CartDrawer = ({ open, onClose }) => {
                                 onClose();
                                 return;
                             }
+                            setFormData(prev => ({
+                                shipping_address: prev.shipping_address || user?.address || '',
+                                phone: prev.phone || user?.phone || ''
+                            }));
                             setCheckout(true);
                         }}
                         disabled={!isAuthenticated}
