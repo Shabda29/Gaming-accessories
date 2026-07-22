@@ -14,6 +14,7 @@ const CartDrawer = ({ open, onClose }) => {
     });
     const [orderStatus, setOrderStatus] = useState(null);
     const [placingOrder, setPlacingOrder] = useState(false);
+    const [paymentMethod, setPaymentMethod] = useState('cod');
 
     const total = getCartTotal();
     const shipping = total >= 5000 ? 0 : 250;
@@ -37,6 +38,36 @@ const CartDrawer = ({ open, onClose }) => {
         }
 
         setPlacingOrder(true);
+
+        if (paymentMethod === 'khalti') {
+            try {
+                const response = await api.post('/payment/khalti/initiate', {
+                    shipping_address: formData.shipping_address,
+                    phone: formData.phone
+                });
+
+                if (response.data.success && response.data.payment_url) {
+                    // The cart is already cleared server-side once the order is created.
+                    // Redirect the browser to Khalti to complete payment.
+                    window.location.href = response.data.payment_url;
+                    return;
+                }
+
+                setOrderStatus({
+                    success: false,
+                    message: 'Failed to start Khalti payment. Please try again.'
+                });
+                setPlacingOrder(false);
+            } catch (error) {
+                setOrderStatus({
+                    success: false,
+                    message: error.response?.data?.error || 'Failed to start Khalti payment. Please try again.'
+                });
+                setPlacingOrder(false);
+            }
+            return;
+        }
+
         try {
             const response = await api.post('/orders/checkout', {
                 shipping_address: formData.shipping_address,
@@ -372,6 +403,59 @@ const CartDrawer = ({ open, onClose }) => {
                             />
                         </div>
 
+                        <div style={{ marginBottom: 16 }}>
+                            <label style={{
+                                display: 'block',
+                                fontSize: 11,
+                                fontWeight: 700,
+                                color: '#8888aa',
+                                letterSpacing: 2,
+                                marginBottom: 8
+                            }}>
+                                PAYMENT METHOD
+                            </label>
+                            <div style={{ display: 'flex', gap: 10 }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setPaymentMethod('cod')}
+                                    disabled={placingOrder}
+                                    style={{
+                                        flex: 1,
+                                        padding: '10px 12px',
+                                        borderRadius: 8,
+                                        border: paymentMethod === 'cod' ? '1.5px solid #00ff88' : '1px solid #333',
+                                        background: paymentMethod === 'cod' ? '#00ff8815' : 'transparent',
+                                        color: paymentMethod === 'cod' ? '#00ff88' : '#8888aa',
+                                        cursor: placingOrder ? 'not-allowed' : 'pointer',
+                                        fontWeight: 700,
+                                        fontSize: 12,
+                                        fontFamily: 'inherit'
+                                    }}
+                                >
+                                    💵 Cash on Delivery
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setPaymentMethod('khalti')}
+                                    disabled={placingOrder}
+                                    style={{
+                                        flex: 1,
+                                        padding: '10px 12px',
+                                        borderRadius: 8,
+                                        border: paymentMethod === 'khalti' ? '1.5px solid #5C2D91' : '1px solid #333',
+                                        background: paymentMethod === 'khalti' ? '#5C2D9120' : 'transparent',
+                                        color: paymentMethod === 'khalti' ? '#a78bfa' : '#8888aa',
+                                        cursor: placingOrder ? 'not-allowed' : 'pointer',
+                                        fontWeight: 700,
+                                        fontSize: 12,
+                                        fontFamily: 'inherit'
+                                    }}
+                                >
+                                    🅺 Pay with Khalti
+                                </button>
+                            </div>
+                        </div>
+
                         {/* Order Summary */}
                         <div style={{
                             background: '#1a1a2e',
@@ -449,7 +533,9 @@ const CartDrawer = ({ open, onClose }) => {
                                     opacity: placingOrder || !formData.shipping_address ? 0.5 : 1
                                 }}
                             >
-                                {placingOrder ? 'Placing Order...' : 'Place Order ✓'}
+                                {placingOrder
+                                    ? (paymentMethod === 'khalti' ? 'Redirecting to Khalti...' : 'Placing Order...')
+                                    : (paymentMethod === 'khalti' ? 'Pay with Khalti →' : 'Place Order ✓')}
                             </button>
                         </div>
                     </div>

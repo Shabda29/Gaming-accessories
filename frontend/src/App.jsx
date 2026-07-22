@@ -7,6 +7,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import AdminDashboard from './pages/Admin/AdminDashboard'; // ADD THIS IMPORT
 import Profile from './pages/Profile';
+import PaymentSuccess from './pages/PaymentSuccess';
+import PaymentFailure from './pages/PaymentFailure';
 import api from './api';
 import heroBg from './assets/hero-bg.jpg';
 
@@ -42,6 +44,43 @@ function AppContent() {
             setIsAdmin(false);
         }
     }, [user]);
+
+    // Handle Khalti payment callback (return_url redirect lands here)
+    useEffect(() => {
+        const isCallback = window.location.pathname === '/payment/callback';
+        if (!isCallback) return;
+
+        const params = new URLSearchParams(window.location.search);
+        const pidx = params.get('pidx');
+        const khaltiStatus = params.get('status');
+
+        const cleanUrl = () => {
+            window.history.replaceState({}, '', '/');
+        };
+
+        if (!pidx) {
+            setPage('home');
+            cleanUrl();
+            return;
+        }
+
+        // A user-cancelled transaction has no pidx to verify server-side either,
+        // but Khalti still sends one back — either way, ask the backend to confirm.
+        if (khaltiStatus === 'User canceled') {
+            setPage('payment-failure');
+            cleanUrl();
+            return;
+        }
+
+        api.post('/payment/khalti/verify', { pidx })
+            .then((response) => {
+                setPage(response.data.success ? 'payment-success' : 'payment-failure');
+            })
+            .catch(() => {
+                setPage('payment-failure');
+            })
+            .finally(cleanUrl);
+    }, []);
 
     // Fetch products
     useEffect(() => {
@@ -89,7 +128,7 @@ function AppContent() {
             flexDirection: "column"
         }}>
             {/* Navbar */}
-            {page !== 'admin' && <div style={{
+            {page !== 'admin' && page !== 'payment-success' && page !== 'payment-failure' && <div style={{
                 background: "rgba(255,255,255,0.92)",
                 backdropFilter: "blur(16px)",
                 borderBottom: `2px solid ${T.primary}22`,
@@ -353,6 +392,13 @@ function AppContent() {
             {/* ============================================================ */}
             <div style={{ flex: 1 }}>
                 {page === 'admin' && <AdminDashboard onGoHome={() => nav('home')} />}
+                {page === 'payment-success' && <PaymentSuccess onContinueShopping={() => nav('home')} />}
+                {page === 'payment-failure' && (
+                    <PaymentFailure
+                        onRetry={() => nav('home')}
+                        onBackToCart={() => { nav('home'); setCartOpen(true); }}
+                    />
+                )}
                 {page === 'profile' && isAuthenticated && <Profile />}
                 {page === "home" && <HomePage products={products} setPage={nav} />}
                 {page === "shop" && <ShopPage products={products} />}
