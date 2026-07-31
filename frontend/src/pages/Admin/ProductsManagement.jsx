@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'react-toastify';
 import api from '../../api';
 import ProductThumb from '../../components/ProductThumb';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const ProductsManagement = () => {
     const [products, setProducts] = useState([]);
@@ -21,6 +23,7 @@ const ProductsManagement = () => {
         specs: ''
     });
     const [editSpecsText, setEditSpecsText] = useState('');
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
@@ -54,7 +57,7 @@ const ProductsManagement = () => {
             }
         } catch (error) {
             console.error('Error fetching products:', error);
-            alert('Failed to fetch products');
+            toast.error('Failed to fetch products');
         } finally {
             setLoading(false);
         }
@@ -75,7 +78,7 @@ const ProductsManagement = () => {
                 specs: textToSpecs(newProduct.specs)
             });
             if (response.data.success) {
-                alert('Product added successfully!');
+                toast.success('Product added successfully!');
                 setShowAddModal(false);
                 setNewProduct({
                     name: '',
@@ -93,7 +96,7 @@ const ProductsManagement = () => {
             }
         } catch (error) {
             console.error('Error adding product:', error);
-            alert(error.response?.data?.error || 'Failed to add product');
+            toast.error(error.response?.data?.error || 'Failed to add product');
         }
     };
 
@@ -108,29 +111,29 @@ const ProductsManagement = () => {
                 specs: textToSpecs(editSpecsText)
             });
             if (response.data.success) {
-                alert('Product updated successfully!');
+                toast.success('Product updated successfully!');
                 setShowEditModal(false);
                 setEditingProduct(null);
                 fetchProducts();
             }
         } catch (error) {
             console.error('Error updating product:', error);
-            alert(error.response?.data?.error || 'Failed to update product');
+            toast.error(error.response?.data?.error || 'Failed to update product');
         }
     };
 
     const handleDeleteProduct = async (productId) => {
-        if (!window.confirm('Are you sure you want to delete this product?')) return;
-        
         try {
             const response = await api.delete(`/admin/products/${productId}`);
             if (response.data.success) {
-                alert('Product deleted successfully!');
+                toast.success('Product deleted successfully!');
                 fetchProducts();
             }
         } catch (error) {
             console.error('Error deleting product:', error);
-            alert(error.response?.data?.error || 'Failed to delete product');
+            toast.error(error.response?.data?.error || 'Failed to delete product');
+        } finally {
+            setConfirmDeleteId(null);
         }
     };
 
@@ -235,7 +238,7 @@ const ProductsManagement = () => {
                                         Edit
                                     </button>
                                     <button
-                                        onClick={() => handleDeleteProduct(product.id)}
+                                        onClick={() => setConfirmDeleteId(product.id)}
                                         style={{
                                             padding: '6px 14px',
                                             background: '#ef4444',
@@ -873,6 +876,16 @@ const ProductsManagement = () => {
                     </div>
                 </div>
             )}
+
+            <ConfirmModal
+                open={confirmDeleteId !== null}
+                title="Delete Product"
+                message="Are you sure you want to delete this product? This action cannot be undone."
+                confirmLabel="Delete"
+                danger
+                onConfirm={() => handleDeleteProduct(confirmDeleteId)}
+                onCancel={() => setConfirmDeleteId(null)}
+            />
         </div>
     );
 };

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'react-toastify';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import ProductThumb from '../components/ProductThumb';
@@ -12,7 +13,7 @@ const ProductCard = ({ product }) => {
 
     const handleAddToCart = async () => {
         if (!isAuthenticated) {
-            alert('Please login to add items to cart');
+            toast.info('Please login to add items to cart');
             return;
         }
 

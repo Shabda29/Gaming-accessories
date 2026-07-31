@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'react-toastify';
 import api from '../../api';
 import ProductThumb from '../../components/ProductThumb';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const OrdersManagement = () => {
     const [orders, setOrders] = useState([]);
@@ -8,6 +10,7 @@ const OrdersManagement = () => {
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [showOrderDetails, setShowOrderDetails] = useState(false);
     const [filter, setFilter] = useState('');
+    const [pendingStatusChange, setPendingStatusChange] = useState(null);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
@@ -26,7 +29,7 @@ const OrdersManagement = () => {
             }
         } catch (error) {
             console.error('Error fetching orders:', error);
-            alert('Failed to fetch orders');
+            toast.error('Failed to fetch orders');
         } finally {
             setLoading(false);
         }
@@ -37,12 +40,10 @@ const OrdersManagement = () => {
     }, [fetchOrders]);
 
     const handleUpdateStatus = async (orderId, status) => {
-        if (!window.confirm(`Update order #${orderId} status to ${status}?`)) return;
-        
         try {
             const response = await api.put(`/admin/orders/${orderId}/status`, { status });
             if (response.data.success) {
-                alert('Order status updated successfully!');
+                toast.success('Order status updated successfully!');
                 fetchOrders();
                 if (selectedOrder) {
                     setSelectedOrder({ ...selectedOrder, status });
@@ -50,7 +51,9 @@ const OrdersManagement = () => {
             }
         } catch (error) {
             console.error('Error updating order:', error);
-            alert(error.response?.data?.error || 'Failed to update order');
+            toast.error(error.response?.data?.error || 'Failed to update order');
+        } finally {
+            setPendingStatusChange(null);
         }
     };
 
@@ -63,7 +66,7 @@ const OrdersManagement = () => {
             }
         } catch (error) {
             console.error('Error fetching order details:', error);
-            alert('Failed to fetch order details');
+            toast.error('Failed to fetch order details');
         }
     };
 
@@ -194,7 +197,7 @@ const OrdersManagement = () => {
                                     </button>
                                     <select
                                         value={order.status}
-                                        onChange={(e) => handleUpdateStatus(order.id, e.target.value)}
+                                        onChange={(e) => setPendingStatusChange({ orderId: order.id, status: e.target.value })}
                                         style={{
                                             padding: '6px 10px',
                                             border: '1px solid #e9d5ff',
@@ -462,6 +465,15 @@ const OrdersManagement = () => {
                     </div>
                 </div>
             )}
+
+            <ConfirmModal
+                open={pendingStatusChange !== null}
+                title="Update Order Status"
+                message={pendingStatusChange ? `Update order #${pendingStatusChange.orderId} status to ${pendingStatusChange.status}?` : ''}
+                confirmLabel="Update"
+                onConfirm={() => handleUpdateStatus(pendingStatusChange.orderId, pendingStatusChange.status)}
+                onCancel={() => setPendingStatusChange(null)}
+            />
         </div>
     );
 };

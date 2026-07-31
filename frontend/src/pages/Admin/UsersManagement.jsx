@@ -1,11 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'react-toastify';
 import api from '../../api';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const UsersManagement = () => {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [editingUser, setEditingUser] = useState(null);
     const [showEditModal, setShowEditModal] = useState(false);
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
 
     const fetchUsers = useCallback(async () => {
         try {
@@ -16,7 +19,7 @@ const UsersManagement = () => {
             }
         } catch (error) {
             console.error('Error fetching users:', error);
-            alert('Failed to fetch users');
+            toast.error('Failed to fetch users');
         } finally {
             setLoading(false);
         }
@@ -33,26 +36,26 @@ const UsersManagement = () => {
                 setUsers(users.map(u => u.id === userData.id ? response.data.user : u));
                 setShowEditModal(false);
                 setEditingUser(null);
-                alert('User updated successfully!');
+                toast.success('User updated successfully!');
             }
         } catch (error) {
             console.error('Error updating user:', error);
-            alert(error.response?.data?.error || 'Failed to update user');
+            toast.error(error.response?.data?.error || 'Failed to update user');
         }
     };
 
     const handleDeleteUser = async (userId) => {
-        if (!window.confirm('Are you sure you want to delete this user?')) return;
-        
         try {
             const response = await api.delete(`/admin/users/${userId}`);
             if (response.data.success) {
                 setUsers(users.filter(u => u.id !== userId));
-                alert('User deleted successfully!');
+                toast.success('User deleted successfully!');
             }
         } catch (error) {
             console.error('Error deleting user:', error);
-            alert(error.response?.data?.error || 'Failed to delete user');
+            toast.error(error.response?.data?.error || 'Failed to delete user');
+        } finally {
+            setConfirmDeleteId(null);
         }
     };
 
@@ -134,7 +137,7 @@ const UsersManagement = () => {
                                         Edit
                                     </button>
                                     <button
-                                        onClick={() => handleDeleteUser(user.id)}
+                                        onClick={() => setConfirmDeleteId(user.id)}
                                         style={{
                                             padding: '6px 14px',
                                             background: '#ef4444',
@@ -308,6 +311,16 @@ const UsersManagement = () => {
                     </div>
                 </div>
             )}
+
+            <ConfirmModal
+                open={confirmDeleteId !== null}
+                title="Delete User"
+                message="Are you sure you want to delete this user? This action cannot be undone."
+                confirmLabel="Delete"
+                danger
+                onConfirm={() => handleDeleteUser(confirmDeleteId)}
+                onCancel={() => setConfirmDeleteId(null)}
+            />
         </div>
     );
 };

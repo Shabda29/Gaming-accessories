@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import api from '../api';
 import ProductThumb from '../components/ProductThumb';
@@ -56,7 +57,7 @@ const Profile = () => {
             setSelectedOrder(response.data);
         } catch (err) {
             console.error('Error fetching order details:', err);
-            alert('Failed to load order details');
+            toast.error('Failed to load order details');
         } finally {
             setDetailsLoading(false);
         }

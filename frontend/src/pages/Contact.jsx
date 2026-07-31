@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
 import { Container, Typography, Paper, TextField, Button, Box, Grid } from '@mui/material';
 import { Email, Phone, LocationOn } from '@mui/icons-material';
 
@@ -7,7 +8,7 @@ const Contact = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        alert('Thank you for your message! We will get back to you soon.');
+        toast.success('Thank you for your message! We will get back to you soon.');
         setForm({ name: '', email: '', message: '' });
     };
 
