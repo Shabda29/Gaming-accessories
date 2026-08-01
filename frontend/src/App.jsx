@@ -225,7 +225,7 @@ function AppContent() {
                                     background: page === 'profile' ? `${T.primary}15` : 'transparent'
                                 }}
                             >
-                                👋 {user?.username}
+                                👋 {user?.full_name}
                             </span>
                             <button
                                 onClick={() => {
