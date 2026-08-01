@@ -86,6 +86,15 @@ router.delete('/users/:id', isAdmin, async (req, res) => {
             return res.status(400).json({ error: 'Cannot delete your own account' });
         }
 
+        // Prevent deleting a user who has pending/processing orders
+        const [activeOrders] = await db.query(
+            `SELECT id FROM orders WHERE user_id = ? AND status IN ('pending', 'processing')`,
+            [userId]
+        );
+        if (activeOrders.length > 0) {
+            return res.status(400).json({ error: 'Cannot delete user with pending or processing orders' });
+        }
+
         await db.query('DELETE FROM users WHERE id = ?', [userId]);
         res.json({ success: true, message: 'User deleted successfully' });
     } catch (error) {

@@ -98,27 +98,8 @@ const focusOut = (e) => {
     e.target.style.boxShadow = "none";
 };
 
-const passwordStrength = (pwd) => {
-    if (!pwd) return { label: '', pct: 0, color: T.border };
-    let score = 0;
-    if (pwd.length >= 6) score++;
-    if (pwd.length >= 10) score++;
-    if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
-    if (/[0-9]/.test(pwd)) score++;
-    if (/[^A-Za-z0-9]/.test(pwd)) score++;
-    const levels = [
-        { label: 'Too short', pct: 15, color: '#dc2626' },
-        { label: 'Weak', pct: 35, color: '#f97316' },
-        { label: 'Okay', pct: 60, color: '#eab308' },
-        { label: 'Good', pct: 80, color: '#22c55e' },
-        { label: 'Strong', pct: 100, color: '#16a34a' },
-    ];
-    return levels[Math.min(score, levels.length - 1)];
-};
-
 const Register = ({ onClose, onSwitchToLogin }) => {
     const [formData, setFormData] = useState({
-        username: '',
         email: '',
         password: '',
         full_name: '',
@@ -130,8 +111,6 @@ const Register = ({ onClose, onSwitchToLogin }) => {
     const [showSuccess, setShowSuccess] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const { register, error: authError } = useAuth();
-
-    const strength = passwordStrength(formData.password);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -201,7 +180,7 @@ const Register = ({ onClose, onSwitchToLogin }) => {
                         </h1>
                         <p style={{ color: T.muted, fontSize: 14, lineHeight: 1.6, margin: "0 0 28px" }}>
                             Your GameGear Hub account is ready. Log in with your
-                            new username and password to start shopping.
+                            email and password to start shopping.
                         </p>
                         <button
                             onClick={handleContinueToLogin}
@@ -312,14 +291,14 @@ const Register = ({ onClose, onSwitchToLogin }) => {
                     )}
 
                     <form onSubmit={handleSubmit}>
-                        <Field icon="user" label="Username" required>
+                        <Field icon="user" label="Full Name" required>
                             <div style={inputWrapStyle}>
                                 <span style={iconWrapStyle}><Icon name="user" /></span>
                                 <input
                                     type="text"
-                                    value={formData.username}
-                                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                                    placeholder="Choose a username"
+                                    value={formData.full_name}
+                                    onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                                    placeholder="Your full name"
                                     required
                                     style={baseInputStyle}
                                     onFocus={focusIn}
@@ -376,58 +355,22 @@ const Register = ({ onClose, onSwitchToLogin }) => {
                                     <Icon name={showPassword ? "eyeOff" : "eye"} />
                                 </button>
                             </div>
-                            {formData.password && (
-                                <div style={{ marginTop: 8 }}>
-                                    <div style={{ height: 5, borderRadius: 4, background: "#f1eefc", overflow: "hidden" }}>
-                                        <div style={{
-                                            height: "100%",
-                                            width: `${strength.pct}%`,
-                                            background: strength.color,
-                                            borderRadius: 4,
-                                            transition: "width 0.25s, background 0.25s",
-                                        }} />
-                                    </div>
-                                    <div style={{ fontSize: 11.5, color: strength.color, fontWeight: 700, marginTop: 4 }}>
-                                        {strength.label}
-                                    </div>
-                                </div>
-                            )}
                         </Field>
 
-                        <div style={{ display: "flex", gap: 12 }}>
-                            <div style={{ flex: 1 }}>
-                                <Field icon="user" label="Full Name">
-                                    <div style={inputWrapStyle}>
-                                        <span style={iconWrapStyle}><Icon name="user" /></span>
-                                        <input
-                                            type="text"
-                                            value={formData.full_name}
-                                            onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
-                                            placeholder="Your full name"
-                                            style={baseInputStyle}
-                                            onFocus={focusIn}
-                                            onBlur={focusOut}
-                                        />
-                                    </div>
-                                </Field>
+                        <Field icon="phone" label="Phone">
+                            <div style={inputWrapStyle}>
+                                <span style={iconWrapStyle}><Icon name="phone" /></span>
+                                <input
+                                    type="tel"
+                                    value={formData.phone}
+                                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                    placeholder="+977 98XXXXXXXX"
+                                    style={baseInputStyle}
+                                    onFocus={focusIn}
+                                    onBlur={focusOut}
+                                />
                             </div>
-                            <div style={{ flex: 1 }}>
-                                <Field icon="phone" label="Phone">
-                                    <div style={inputWrapStyle}>
-                                        <span style={iconWrapStyle}><Icon name="phone" /></span>
-                                        <input
-                                            type="tel"
-                                            value={formData.phone}
-                                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                            placeholder="+977 98XXXXXXXX"
-                                            style={baseInputStyle}
-                                            onFocus={focusIn}
-                                            onBlur={focusOut}
-                                        />
-                                    </div>
-                                </Field>
-                            </div>
-                        </div>
+                        </Field>
 
                         <Field icon="map" label="Address">
                             <div style={{ position: "relative" }}>

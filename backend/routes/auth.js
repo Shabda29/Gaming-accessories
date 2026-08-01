@@ -7,15 +7,15 @@ const auth = require('../middleware/auth');
 
 // Register
 router.post('/register', async (req, res) => {
-    const { username, email, password, full_name, phone, address } = req.body;
+    const { email, password, full_name, phone, address } = req.body;
 
     // Validation
-    if (!username || !email || !password) {
-        return res.status(400).json({ error: 'Please provide username, email and password' });
+    if (!full_name || !email || !password) {
+        return res.status(400).json({ error: 'Please provide full name, email and password' });
     }
 
-    if (username.length < 3) {
-        return res.status(400).json({ error: 'Username must be at least 3 characters' });
+    if (full_name.trim().length < 3) {
+        return res.status(400).json({ error: 'Full name must be at least 3 characters' });
     }
 
     if (password.length < 6) {
@@ -29,12 +29,24 @@ router.post('/register', async (req, res) => {
     try {
         // Check if user already exists
         const [existing] = await db.query(
-            'SELECT * FROM users WHERE username = ? OR email = ?',
-            [username, email]
+            'SELECT * FROM users WHERE email = ?',
+            [email]
         );
 
         if (existing.length > 0) {
-            return res.status(400).json({ error: 'Username or email already exists' });
+            return res.status(400).json({ error: 'Email already exists' });
+        }
+
+        // Auto-generate a unique username from the email, since the
+        // registration form no longer collects one directly
+        const baseUsername = email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').toLowerCase() || 'user';
+        let username = baseUsername;
+        let suffix = 0;
+        while (true) {
+            const [taken] = await db.query('SELECT id FROM users WHERE username = ?', [username]);
+            if (taken.length === 0) break;
+            suffix++;
+            username = `${baseUsername}${suffix}`;
         }
 
         // Hash password
@@ -45,7 +57,7 @@ router.post('/register', async (req, res) => {
         const [result] = await db.query(
             `INSERT INTO users (username, email, password, full_name, phone, address) 
              VALUES (?, ?, ?, ?, ?, ?)`,
-            [username, email, hashedPassword, full_name || null, phone || null, address || null]
+            [username, email, hashedPassword, full_name, phone || null, address || null]
         );
 
         // Create token
@@ -62,7 +74,7 @@ router.post('/register', async (req, res) => {
                 id: result.insertId,
                 username,
                 email,
-                full_name: full_name || null,
+                full_name,
                 phone: phone || null,
                 address: address || null,
                 role: 'user'
